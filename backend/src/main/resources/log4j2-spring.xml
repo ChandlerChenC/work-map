@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_DIR">${spring:workmap.log-dir:-${sys:workmap.log.dir:-./data/logs}}</Property>
+        <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${PATTERN}"/>
+        </Console>
+
+        <RollingFile name="AppFile"
+                     fileName="${LOG_DIR}/workmap-app.log"
+                     filePattern="${LOG_DIR}/archive/workmap-app-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${LOG_DIR}" maxDepth="2">
+                    <IfFileName glob="**/workmap-*.log.gz"/>
+                    <IfLastModified age="30d"/>
+                </Delete>
+                <Delete basePath="${LOG_DIR}" maxDepth="2">
+                    <IfFileName glob="**/workmap-*.log.gz"/>
+                    <IfAccumulatedFileSize exceeds="1 GB"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <RollingFile name="ErrorFile"
+                     fileName="${LOG_DIR}/workmap-error.log"
+                     filePattern="${LOG_DIR}/archive/workmap-error-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <ThresholdFilter level="WARN" onMatch="ACCEPT" onMismatch="DENY"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${LOG_DIR}" maxDepth="2">
+                    <IfFileName glob="**/workmap-*.log.gz"/>
+                    <IfLastModified age="30d"/>
+                </Delete>
+                <Delete basePath="${LOG_DIR}" maxDepth="2">
+                    <IfFileName glob="**/workmap-*.log.gz"/>
+                    <IfAccumulatedFileSize exceeds="1 GB"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <Logger name="com.workmap" level="INFO" additivity="false">
+            <AppenderRef ref="AppFile"/>
+            <AppenderRef ref="ErrorFile"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="org.springframework" level="INFO"/>
+        <Logger name="com.zaxxer.hikari" level="WARN"/>
+        <Root level="INFO">
+            <AppenderRef ref="AppFile"/>
+            <AppenderRef ref="ErrorFile"/>
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

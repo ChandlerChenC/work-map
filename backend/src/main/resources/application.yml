@@ -1,0 +1,49 @@
+server:
+  port: ${WORKMAP_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+  forward-headers-strategy: none
+
+spring:
+  application:
+    name: workmap
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 3600
+  servlet:
+    multipart:
+      max-file-size: 512MB
+      max-request-size: 512MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+workmap:
+  # 外置数据根目录：workmap.db / backups / logs 均位于其下
+  data-dir: ${WORKMAP_DATA_DIR:./data}
+  log-dir: ${WORKMAP_LOG_DIR:${workmap.data-dir}/logs}
+  session-cookie-name: WORKMAP_SESSION
+  # 走 HTTPS 反代时置为 true
+  cookie-secure: ${WORKMAP_COOKIE_SECURE:false}
+  # 仅当服务位于受信任内网反代之后时开启，用于识别真实客户端 IP
+  trust-forwarded-headers: ${WORKMAP_TRUST_PROXY:false}
+  db-pool-size: 1
+  default-session-hours: 168
+  backup:
+    enabled: true
+    cron: "0 0 3 * * *"
+    auto-retain: 14
+    manual-retain: 5
+
+logging:
+  config: classpath:log4j2-spring.xml
+  level:
+    root: INFO
+    com.workmap: INFO

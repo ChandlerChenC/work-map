@@ -1,0 +1,30 @@
+# WorkMap 外置运行配置示例
+# 放在 JAR 同目录（默认读取 ./application.yml），无需重新打包即可覆盖默认值。
+server:
+  port: 8080
+  shutdown: graceful
+
+workmap:
+  # 数据根目录：workmap.db / backups / logs 均位于其下
+  data-dir: ./data
+  log-dir: ./data/logs
+  session-cookie-name: WORKMAP_SESSION
+  # 通过 HTTPS 反向代理访问时设为 true
+  cookie-secure: false
+  # 仅当服务部署在受信任内网反向代理之后时开启，以识别 X-Forwarded-For 真实 IP
+  trust-forwarded-headers: false
+  # SQLite 写连接池上限，保持 1 可消除并发写锁竞争
+  db-pool-size: 1
+  # 首次建库后的默认会话有效期（小时），可在 /admin/system 动态覆盖
+  default-session-hours: 168
+  backup:
+    # 以下均可在 /admin/system 动态覆盖；此处为初始默认值
+    enabled: true
+    cron: "0 0 3 * * *"
+    auto-retain: 14
+    manual-retain: 5
+
+logging:
+  level:
+    root: INFO
+    com.workmap: INFO

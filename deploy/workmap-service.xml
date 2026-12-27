@@ -1,0 +1,22 @@
+<!-- WinSW 单文件服务包装器配置示例
+     1. 下载 WinSW-x64.exe，重命名为 workmap-service.exe
+     2. 与本 XML（重命名为 workmap-service.xml）及 workmap.jar、application.yml 放在同一目录
+     3. 管理员执行：workmap-service.exe install && workmap-service.exe start
+-->
+<service>
+  <id>workmap</id>
+  <name>WorkMap</name>
+  <description>WorkMap lightweight work management system</description>
+  <executable>java</executable>
+  <arguments>-Xms64m -Xmx256m -jar "%BASE%\workmap.jar"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <env name="WORKMAP_DATA_DIR" value="%BASE%\data"/>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="5 sec"/>
+  <stoptimeout>20 sec</stoptimeout>
+  <log mode="roll-by-size">
+    <logpath>%BASE%\data\logs</logpath>
+    <sizeThreshold>51200</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+</service>

@@ -1,0 +1,28 @@
+# /etc/systemd/system/workmap.service
+# 安装：
+#   sudo useradd -r -s /bin/false workmap
+#   sudo mkdir -p /opt/workmap && sudo chown -R workmap:workmap /opt/workmap
+#   sudo cp workmap.jar application.yml /opt/workmap/
+#   sudo cp workmap.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now workmap
+[Unit]
+Description=WorkMap lightweight work management
+After=network.target
+
+[Service]
+Type=simple
+User=workmap
+Group=workmap
+WorkingDirectory=/opt/workmap
+Environment=JAVA_TOOL_OPTIONS=-Xms64m -Xmx256m
+Environment=WORKMAP_DATA_DIR=/opt/workmap/data
+ExecStart=/usr/bin/java -jar /opt/workmap/workmap.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# 为在途事务与 WAL checkpoint 留出时间
+TimeoutStopSec=20
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
